@@ -1,0 +1,22 @@
+{
+  "_comment": "One entry per Instagram entry point. Every lead gets the base tags plus the tags for where they came from.",
+  "base_tags": ["ig-lead", "manychat"],
+  "entry_points": {
+    "dm": {
+      "label": "Instagram DM",
+      "tags": ["src-ig-dm"],
+      "opportunity_name": "IG DM lead"
+    },
+    "comment_keyword": {
+      "label": "Instagram comment keyword",
+      "tags": ["src-ig-comment"],
+      "keyword_tag_prefix": "kw-",
+      "opportunity_name": "IG comment lead"
+    },
+    "story_reply": {
+      "label": "Instagram Story reply",
+      "tags": ["src-ig-story"],
+      "opportunity_name": "IG Story lead"
+    }
+  }
+}

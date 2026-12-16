@@ -1,0 +1,9 @@
+{
+  "entry_point": "dm",
+  "email": "{{email}}",
+  "subscriber_id": "{{user_id}}",
+  "first_name": "{{first_name}}",
+  "ig_username": "{{ig_username}}",
+  "keyword": "",
+  "channel": "instagram"
+}
