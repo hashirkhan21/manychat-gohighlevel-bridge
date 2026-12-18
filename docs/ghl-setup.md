@@ -22,6 +22,7 @@ Copy each field's ID into `.env`. The contact's built-in **Source** keeps the fi
 | `ig-lead` | Came in through Instagram automation (every lead) |
 | `manychat` | Created by the ManyChat bridge |
 | `src-ig-dm`, `src-ig-comment`, `src-ig-story` | Which entry point(s) they used. A person can collect several |
+| `src-manychat-import` | Brought in from a ManyChat export by the backfill script, not a new opt-in |
 | `kw-<keyword>` | Which offer or post they responded to, for example `kw-flow30` |
 
 Tags are **added**, never replaced, so tags the team sets by hand stay put.

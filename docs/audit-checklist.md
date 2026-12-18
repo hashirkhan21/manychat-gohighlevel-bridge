@@ -16,7 +16,7 @@ The order I'd work through an existing ManyChat Pro account before building anyt
 ## Organise contacts and chats
 - Tag existing contacts by how they came in (where the data allows), and remove duplicate or test tags.
 - Create Live Chat **folders / segments**: Needs a human, Has email, No email yet.
-- Bulk-send existing contacts that have an email (and opted in) through the bridge once, so GoHighLevel starts complete.
+- Export existing contacts that have an email (and opted in) and send them across once with `scripts/backfill.py` (dry run first), so GoHighLevel starts complete.
 
 ## Pro features usually worth switching on
 - **Instagram conversation starters** (the question buttons people see when they open a new DM).

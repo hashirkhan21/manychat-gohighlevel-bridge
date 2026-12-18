@@ -43,6 +43,7 @@ flowchart LR
 | `docs/manychat-flows.md` | The three Instagram flows, response mapping and the 24-hour window rules |
 | `docs/ghl-setup.md` | GoHighLevel custom fields, tags, pipeline stages and the follow-up workflow |
 | `docs/audit-checklist.md` | Account audit: stopping stray Messenger replies, archiving unused flows, Pro features to switch on |
+| `app/backfill.py`, `scripts/backfill.py` | One-off import of contacts already in ManyChat (CSV export) into GoHighLevel, dry run by default |
 | `samples/sample-run.md` | Real output of `scripts/simulate.py`: 6 captures, 2 people, what GoHighLevel ends up holding |
 
 ## Run it
@@ -51,13 +52,44 @@ Python 3.10+.
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q                         # 14 tests, no accounts needed
+python -m pytest -q                         # 21 tests, no accounts needed
 python scripts/simulate.py                  # walk-through with a mocked GoHighLevel
 cp .env.example .env                        # then fill in your GHL token, location, pipeline and field IDs
 uvicorn app.main:app --port 8000            # the endpoint ManyChat calls
 ```
 
 Host it anywhere that gives an HTTPS URL (Render, Railway, Fly.io, a small VPS), then paste that URL into the External Request action in each flow.
+
+## Bring in the contacts you already have
+
+The bridge catches new opt-ins. Contacts collected before it was switched on can be sent across once from a ManyChat CSV export, through the same email checks and the same one-contact-per-person rule:
+
+```bash
+python scripts/backfill.py export.csv                    # dry run: shows what would be sent, sends nothing
+python scripts/backfill.py export.csv --report out.csv   # same, plus a row-by-row CSV report
+set -a; source .env; set +a                              # load your GHL_* settings
+python scripts/backfill.py export.csv --apply            # sends to GoHighLevel
+```
+
+Dry run on `samples/manychat-export-sample.csv` (made-up contacts):
+
+```
+row    2  would_send         priya.k@example.com
+row    3  would_send         tom@example.com
+row    4  typo               ana@gmial.com  did you mean ana@gmail.com? not sent
+row    5  invalid_email      not given  skipped
+row    6  duplicate_in_file  priya.k@example.com  already in this export
+row    7  invalid_email        skipped
+
+Summary: would_send: 2, typo: 1, invalid_email: 2, duplicate_in_file: 1
+```
+
+- Column names are matched loosely (`Email` / `E-mail`, `Contact Id` / `User Id`, and so on), so small differences between exports don't matter.
+- Imported contacts get the `src-manychat-import` tag on top of the usual ones, so you can tell them apart from new opt-ins.
+- Running the same export twice adds nothing new: contacts merge on email and keep one opportunity.
+- If GoHighLevel errors on a row, the rest still go through, and that row shows `crm_error` in the report so it can be re-run.
+
+The `--apply` path uses the same GoHighLevel client as the live endpoint and, like it, has only been tested against a mocked API.
 
 ## Response ManyChat gets back
 
