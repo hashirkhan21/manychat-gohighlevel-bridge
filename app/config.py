@@ -21,7 +21,7 @@ class Settings:
     mapping: dict = field(default_factory=dict)
 
     @classmethod
-    def from_env(cls) -> "Settings":
+    def from_env(cls) -> Settings:
         env = os.environ.get
         return cls(
             bridge_secret=env("BRIDGE_SECRET", ""),

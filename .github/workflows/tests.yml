@@ -16,6 +16,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: pip install -r requirements.txt
+      - run: pip install ruff && ruff check .
       - run: pytest -q
       - name: Sample run still matches samples/sample-run.md
         run: python scripts/simulate.py | diff - samples/sample-run.md

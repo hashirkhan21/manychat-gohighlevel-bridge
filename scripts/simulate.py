@@ -54,12 +54,12 @@ def main():
 
     print("## What GoHighLevel holds afterwards\n")
     print(f"Contacts: {len(crm.contacts)}  (6 captures, 2 real people)\n")
-    for cid, rec in crm.contacts.items():
+    for _cid, rec in crm.contacts.items():
         print(f"- **{rec['email']}** ({rec.get('first_name', '')})")
         print(f"  - tags: {', '.join(rec['tags'])}")
         print(f"  - custom fields: {json.dumps(rec['fields'])}")
     print(f"\nOpportunities: {len(crm.opportunities)} (one per person, in the New lead stage)\n")
-    for oid, opp in crm.opportunities.items():
+    for _oid, opp in crm.opportunities.items():
         print(f"- {opp['name']} ({opp['source']})")
 
 

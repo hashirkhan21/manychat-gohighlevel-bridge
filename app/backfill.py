@@ -11,9 +11,9 @@ Dry run by default: nothing is sent to GoHighLevel until you pass --apply.
 from __future__ import annotations
 
 import csv
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable
 
 from .bridge import CRM, Capture, Result, handle_capture
 from .config import Settings
