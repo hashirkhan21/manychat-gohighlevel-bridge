@@ -1,5 +1,7 @@
 # ManyChat to GoHighLevel bridge (Instagram email capture)
 
+[![tests](https://github.com/hashirkhan21/manychat-gohighlevel-bridge/actions/workflows/tests.yml/badge.svg)](https://github.com/hashirkhan21/manychat-gohighlevel-bridge/actions/workflows/tests.yml)
+
 Every email someone shares on Instagram, by **DM keyword, comment keyword or Story reply**, lands in **GoHighLevel** as one clean contact with the right tags, custom fields and a pipeline opportunity, and starts the right follow-up workflow.
 
 > Built as a demo for this use case. The code and tests run locally against a mocked GoHighLevel API. It has not been run against a live ManyChat or GoHighLevel account, and it has no production usage behind it.
