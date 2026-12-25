@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Protocol
 
 from .config import Settings
@@ -57,7 +57,23 @@ def tags_for(capture: Capture, mapping: dict) -> list[str]:
     return list(dict.fromkeys(tags))
 
 
+# Longest value kept per field. ManyChat passes whatever the person typed; GoHighLevel
+# rejects or cuts very long values, so they are trimmed here instead of failing the lead.
+FIELD_LIMITS = {"first_name": 100, "ig_username": 64, "keyword": 100, "subscriber_id": 64}
+
+
+def _tidy(capture: Capture) -> Capture:
+    """Strip spaces, collapse runs of whitespace and trim over-long fields."""
+    changes = {}
+    for name, limit in FIELD_LIMITS.items():
+        value = " ".join(str(getattr(capture, name) or "").split())
+        changes[name] = value[:limit].rstrip()
+    changes["ig_username"] = changes["ig_username"].lstrip("@")
+    return replace(capture, **changes)
+
+
 def handle_capture(capture: Capture, settings: Settings, crm: CRM) -> Result:
+    capture = _tidy(capture)
     channel = (capture.channel or "instagram").lower()
     if channel not in settings.allowed_channels:
         return Result("ignored_channel", message=f"Channel '{channel}' is switched off for this bridge.")

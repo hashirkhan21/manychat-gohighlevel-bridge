@@ -51,3 +51,14 @@ def test_messenger_payloads_are_ignored():
 def test_unknown_entry_point():
     res = handle_capture(Capture("reel_share", "a@example.com"), make_settings(), FakeGHL())
     assert res.status == "unknown_entry_point"
+
+
+def test_long_or_messy_fields_are_tidied_not_rejected():
+    crm, settings = FakeGHL(), make_settings()
+    res = handle_capture(Capture("dm", "maya@example.com", first_name="  Maya \n  Khan " + "x" * 500,
+                                 ig_username=" @maya.flows "), settings, crm)
+    assert res.status == "ok"
+    rec = crm.contacts[res.ghl_contact_id]
+    assert rec["fields"]["f_ig"] == "maya.flows"
+    opp = crm.opportunities[res.opportunity_id]
+    assert opp["name"].startswith("Maya Khan x") and len(opp["name"]) < 140
