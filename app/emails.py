@@ -48,12 +48,16 @@ def check_email(raw: str | None) -> EmailCheck:
         return EmailCheck("invalid")
     text = raw.strip().lower().replace("mailto:", "")
     found = _EMBEDDED_RE.findall(text)
-    if len(found) == 1 and len(text.split()) > 2:
+    bracketed = re.findall(r"<([^<>]+)>", text)
+    if len(bracketed) == 1:
+        # "Maya Khan <maya@example.com>", as a mail client copies it
+        email = bracketed[0].replace(" ", "")
+    elif len(found) == 1 and len(text.split()) > 2:
         # A sentence around one address: keep just the address, not the words.
         email = found[0].replace(" ", "")
     else:
         email = text.replace(" ", "")
-    email = email.strip(".,;:!")
+    email = email.strip(".,;:!<>()[]\"'")  # "<maya@example.com>" pasted from a mail client
     if not _EMAIL_RE.match(email) or ".." in email:
         return EmailCheck("invalid")
     local, domain = email.rsplit("@", 1)

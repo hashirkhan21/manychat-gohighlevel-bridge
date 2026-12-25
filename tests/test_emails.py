@@ -27,3 +27,9 @@ def test_address_inside_a_sentence_is_pulled_out():
 def test_two_addresses_or_a_bad_domain_label_are_invalid():
     assert check_email("a@b.com and c@d.com").status == "invalid"
     assert check_email("jane@-bad.com").status == "invalid"
+
+
+def test_address_in_brackets_or_quotes_as_mail_clients_copy_it():
+    for raw in ["Maya Khan <maya@example.com>", "<maya@example.com>", '"maya@example.com"', "(maya@example.com)"]:
+        assert check_email(raw).email == "maya@example.com", raw
+    assert check_email("<not an email>").status == "invalid"
