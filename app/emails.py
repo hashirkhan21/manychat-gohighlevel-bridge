@@ -8,7 +8,11 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-_EMAIL_RE = re.compile(r"^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$")
+_LABEL = r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?"  # a domain label can't start or end with "-"
+_EMAIL_RE = re.compile(r"^[a-z0-9._%+'-]+@" + _LABEL + r"(\." + _LABEL + r")*\.[a-z]{2,}$")
+# An address inside a sentence ("my email is jane@gmail.com thanks"),
+# allowing a stray space either side of the @.
+_EMBEDDED_RE = re.compile(r"[a-z0-9._%+'-]+ ?@ ?[a-z0-9-]+(?:\.[a-z0-9-]+)+")
 
 # Frequent phone-keyboard misspellings of the big providers.
 _DOMAIN_TYPOS = {
@@ -42,9 +46,14 @@ class EmailCheck:
 def check_email(raw: str | None) -> EmailCheck:
     if not raw:
         return EmailCheck("invalid")
-    email = raw.strip().strip(".,;:!").replace(" ", "").lower()
-    if email.startswith("mailto:"):
-        email = email[len("mailto:"):]
+    text = raw.strip().lower().replace("mailto:", "")
+    found = _EMBEDDED_RE.findall(text)
+    if len(found) == 1 and len(text.split()) > 2:
+        # A sentence around one address: keep just the address, not the words.
+        email = found[0].replace(" ", "")
+    else:
+        email = text.replace(" ", "")
+    email = email.strip(".,;:!")
     if not _EMAIL_RE.match(email) or ".." in email:
         return EmailCheck("invalid")
     local, domain = email.rsplit("@", 1)

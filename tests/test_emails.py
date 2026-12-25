@@ -14,3 +14,16 @@ def test_suggests_fix_for_misspelled_domain():
 def test_rejects_non_emails():
     for raw in ["", None, "yes please", "jane@", "@gmail.com", "jane@@gmail.com", "jane@gmail"]:
         assert check_email(raw).status == "invalid", raw
+
+
+def test_address_inside_a_sentence_is_pulled_out():
+    # Used to become "myemailisjane@hotmail.comthanks" and pass as valid.
+    r = check_email("My email is Jane@Hotmail.com thanks")
+    assert r.status == "ok" and r.email == "jane@hotmail.com"
+    r = check_email("sure! its jane @ gmial.com")
+    assert r.status == "typo" and r.suggestion == "jane@gmail.com"
+
+
+def test_two_addresses_or_a_bad_domain_label_are_invalid():
+    assert check_email("a@b.com and c@d.com").status == "invalid"
+    assert check_email("jane@-bad.com").status == "invalid"
