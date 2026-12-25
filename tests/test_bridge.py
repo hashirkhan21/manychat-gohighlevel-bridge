@@ -75,3 +75,10 @@ def test_keyword_tags_keep_accented_letters_and_skip_emoji_only_keywords():
     assert prefix + "guia-gratis" in tags
     tags = tags_for(Capture(entry, "a@example.com", keyword="🔥🔥"), mapping)
     assert not any(t.startswith(prefix) for t in tags)
+
+
+def test_instagram_profile_link_becomes_the_username():
+    crm, settings = FakeGHL(), make_settings()
+    res = handle_capture(Capture("dm", "maya@example.com", first_name="Maya",
+                                 ig_username="https://www.instagram.com/maya.flows/?hl=en"), settings, crm)
+    assert crm.contacts[res.ghl_contact_id]["fields"]["f_ig"] == "maya.flows"

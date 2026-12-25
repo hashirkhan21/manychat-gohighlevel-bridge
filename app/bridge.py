@@ -72,7 +72,11 @@ def _tidy(capture: Capture) -> Capture:
     for name, limit in FIELD_LIMITS.items():
         value = " ".join(str(getattr(capture, name) or "").split())
         changes[name] = value[:limit].rstrip()
-    changes["ig_username"] = changes["ig_username"].lstrip("@")
+    ig = changes["ig_username"]
+    # a pasted profile link: "https://www.instagram.com/maya.flows/?hl=en" -> "maya.flows"
+    if m := re.match(r"(?:https?://)?(?:www\.)?instagram\.com/([A-Za-z0-9._]+)", ig, re.IGNORECASE):
+        ig = m.group(1)
+    changes["ig_username"] = ig.lstrip("@")
     return replace(capture, **changes)
 
 
