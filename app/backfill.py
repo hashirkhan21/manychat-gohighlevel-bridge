@@ -57,7 +57,16 @@ def _resolve_columns(header: Iterable[str]) -> dict[str, str]:
 
 
 def read_export(path: Path) -> list[dict[str, str]]:
-    with open(path, newline="", encoding="utf-8-sig") as fh:
+    """Rows of a ManyChat contacts export. UTF-8 is expected; a file re-saved from Excel on
+    Windows (cp1252, so "José" is not valid UTF-8) is read too instead of failing."""
+    try:
+        return _read_export(path, "utf-8-sig")
+    except UnicodeDecodeError:
+        return _read_export(path, "cp1252")
+
+
+def _read_export(path: Path, encoding: str) -> list[dict[str, str]]:
+    with open(path, newline="", encoding=encoding) as fh:
         reader = csv.DictReader(fh)
         cols = _resolve_columns(reader.fieldnames or [])
         rows = []

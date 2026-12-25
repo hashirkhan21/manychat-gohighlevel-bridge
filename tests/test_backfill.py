@@ -71,3 +71,11 @@ def test_report_csv(tmp_path):
     lines = out.read_text(encoding="utf-8").splitlines()
     assert lines[0] == "row,email,status,detail,ghl_contact_id"
     assert len(lines) == 7
+
+
+def test_reads_an_export_resaved_from_excel_on_windows(tmp_path):
+    path = tmp_path / "export.csv"
+    path.write_bytes("Contact Id,First Name,Email\n3001,José,jose@example.com\n".encode("cp1252"))
+    rows = read_export(path)
+    assert rows[0]["email"] == "jose@example.com"
+    assert "José" in rows[0].values()
