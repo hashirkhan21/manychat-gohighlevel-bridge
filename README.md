@@ -60,6 +60,14 @@ cp .env.example .env                        # then fill in your GHL token, locat
 uvicorn app.main:app --port 8000            # the endpoint ManyChat calls
 ```
 
+### Run with Docker
+
+```bash
+cp .env.example .env   # then fill it in
+docker build -t manychat-ghl-bridge .
+docker run --env-file .env -p 8000:8000 manychat-ghl-bridge
+```
+
 Host it anywhere that gives an HTTPS URL (Render, Railway, Fly.io, a small VPS), then paste that URL into the External Request action in each flow.
 
 ## Bring in the contacts you already have

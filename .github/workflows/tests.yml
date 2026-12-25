@@ -20,3 +20,10 @@ jobs:
       - run: pytest -q
       - name: Sample run still matches samples/sample-run.md
         run: python scripts/simulate.py | diff - samples/sample-run.md
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t manychat-ghl-bridge .
+      - name: App imports inside the image
+        run: docker run --rm manychat-ghl-bridge python -c "import app.main"
