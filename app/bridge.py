@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, field, replace
 from typing import Protocol
 
@@ -44,15 +45,18 @@ class Result:
 
 
 def _slug(text: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:40]
+    """Tag-safe form of a keyword: "Guía Gratis!" -> "guia-gratis"."""
+    plain = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", plain.lower()).strip("-")[:40].strip("-")
 
 
 def tags_for(capture: Capture, mapping: dict) -> list[str]:
     entry = mapping["entry_points"][capture.entry_point]
     tags = list(mapping.get("base_tags", [])) + list(entry.get("tags", []))
     prefix = entry.get("keyword_tag_prefix")
-    if prefix and capture.keyword:
-        tags.append(prefix + _slug(capture.keyword))
+    slug = _slug(capture.keyword or "")
+    if prefix and slug:  # an emoji-only keyword would otherwise tag everyone "kw-"
+        tags.append(prefix + slug)
     # keep order, drop duplicates
     return list(dict.fromkeys(tags))
 

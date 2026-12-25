@@ -54,7 +54,7 @@ Python 3.10+.
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q                         # 25 tests, no accounts needed
+python -m pytest -q                         # 26 tests, no accounts needed
 python scripts/simulate.py                  # walk-through with a mocked GoHighLevel
 cp .env.example .env                        # then fill in your GHL token, location, pipeline and field IDs
 uvicorn app.main:app --port 8000            # the endpoint ManyChat calls

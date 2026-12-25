@@ -62,3 +62,16 @@ def test_long_or_messy_fields_are_tidied_not_rejected():
     assert rec["fields"]["f_ig"] == "maya.flows"
     opp = crm.opportunities[res.opportunity_id]
     assert opp["name"].startswith("Maya Khan x") and len(opp["name"]) < 140
+
+
+def test_keyword_tags_keep_accented_letters_and_skip_emoji_only_keywords():
+    from app.bridge import tags_for
+    from app.config import load_mapping
+
+    mapping = load_mapping()
+    entry = next(k for k, v in mapping["entry_points"].items() if v.get("keyword_tag_prefix"))
+    prefix = mapping["entry_points"][entry]["keyword_tag_prefix"]
+    tags = tags_for(Capture(entry, "a@example.com", keyword="Guía Gratis!"), mapping)
+    assert prefix + "guia-gratis" in tags
+    tags = tags_for(Capture(entry, "a@example.com", keyword="🔥🔥"), mapping)
+    assert not any(t.startswith(prefix) for t in tags)
